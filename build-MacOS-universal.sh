@@ -25,8 +25,8 @@ $QT_INTEL_QMAKE ../../$TARGET_NAME.pro QMAKE_APPLE_DEVICE_ARCHS=x86_64
 make -j$(sysctl -n hw.ncpu)
 # Récupération et renommage
 [ -f "../../target/$TARGET_NAME" ] && BIN_INTEL="../../target/$TARGET_NAME" || BIN_INTEL="target/$TARGET_NAME"
-mv "$BIN_INTEL" "$DEST_DIR/${TARGET_NAME}_x86_64"
-strip "$DEST_DIR/${TARGET_NAME}_x86_64" # Allègement du binaire
+mv "$BIN_INTEL" "$ROOT_DIR/${TARGET_NAME}.apple-x86_64"
+strip "$ROOT_DIR/${TARGET_NAME}.apple-x86_64" # Allègement du binaire
 
 # 3. Compilation Apple Silicon (arm64)
 echo -e "${BLUE}[2/4] Compilation ARM64 (Cross-compile)...${NC}"
@@ -36,12 +36,12 @@ $QT_INTEL_QMAKE ../../$TARGET_NAME.pro QMAKE_APPLE_DEVICE_ARCHS=arm64
 make -j$(sysctl -n hw.ncpu)
 # Récupération et renommage
 [ -f "../../target/$TARGET_NAME" ] && BIN_ARM="../../target/$TARGET_NAME" || BIN_ARM="target/$TARGET_NAME"
-mv "$BIN_ARM" "$DEST_DIR/${TARGET_NAME}_arm64"
+mv "$BIN_ARM" "$ROOT_DIR/${TARGET_NAME}.apple-arm64"
 
 # 4. Patch et Strip du binaire ARM
 echo -e "${BLUE}[3/4] Correction des chemins et Strip du binaire ARM...${NC}"
 cd "$ROOT_DIR"
-TARGET_ARM="$DEST_DIR/${TARGET_NAME}_arm64"
+TARGET_ARM="$ROOT_DIR/${TARGET_NAME}.apple-arm64"
 # Correction @@HOMEBREW_PREFIX@@
 DEPENDENCIES=$(otool -L "$TARGET_ARM" | grep "@@HOMEBREW_PREFIX@@" | awk '{print $1}')
 for DEP in $DEPENDENCIES; do
@@ -52,10 +52,12 @@ strip "$TARGET_ARM"
 
 # 5. Création de la version Universelle (Fusion)
 echo -e "${BLUE}[4/4] Fusion Universelle (Lipo)...${NC}"
-lipo -create "$DEST_DIR/${TARGET_NAME}_x86_64" "$DEST_DIR/${TARGET_NAME}_arm64" -output "$DEST_DIR/${TARGET_NAME}_universal"
+lipo -create "$ROOT_DIR/${TARGET_NAME}.apple-x86_64" "$ROOT_DIR/${TARGET_NAME}.apple-arm64" -output "$ROOT_DIR/${TARGET_NAME}.apple-uni"
 
 echo -e "${GREEN}--- Build terminé ! ---${NC}"
-echo -e "Fichiers générés dans $DEST_DIR/ :"
-ls -lh "$DEST_DIR"
+echo -e "Fichiers générés dans $ROOT_DIR/ :"
+ls -lh "$ROOT_DIR/${TARGET_NAME}.apple"*
 echo -e "\n${BLUE}Vérification des architectures :${NC}"
-file "$DEST_DIR/"*
+file "$ROOT_DIR/${TARGET_NAME}.apple"*
+
+rm -rfv build/ target/
