@@ -22,7 +22,7 @@
 // Variables globales ou constantes pour matcher ton Rust
 const std::string PRG_NAME = "mdp";
 const std::string DEFAULT_PWD_FILE = "mdp.bin";
-const std::string VERSION = "2026-01-01";
+const std::string VERSION = "2026-03-18";
 const int DEFAULT_PWD_LENGTH = 12;
 
 int main(int argc, char* argv[]) {

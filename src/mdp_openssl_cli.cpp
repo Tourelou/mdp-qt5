@@ -56,7 +56,9 @@ void encrypt_via_cli(const std::string& output_file, const std::vector<std::stri
 	fwrite(input_text.c_str(), 1, input_text.size(), pipe);
 
 	int status = pclose(pipe);
-	if (status != 0) {
-		throw std::runtime_error("Échec du chiffrement OpenSSL");
-	}
+	if (status != 0) { throw std::runtime_error("Échec du chiffrement OpenSSL"); }
+
+	// Le chiffrement est réussi, on tente la synchro
+	std::string sync_cmd = "command -v netSync.sh >/dev/null 2>&1 && netSync.sh " + output_file;
+	std::system(sync_cmd.c_str());
 }
